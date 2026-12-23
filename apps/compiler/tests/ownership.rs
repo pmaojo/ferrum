@@ -55,14 +55,6 @@ policies:
     guard: check_admin
   - name: isEditor
     guard: "role:editor"
-iot:
-  - name: blink
-    code: |
-      pub fn blink() {}
-    protocol: gpio
-    driver: rppal
-    expose:
-      method: POST
 "#;
 
 /// Files ferrum creates once and hands over: no header, no holes.
@@ -188,8 +180,6 @@ fn hand_written_logic_lives_in_named_holes() {
         ("backend/policies/mod.rs", "policy-guards"),
         ("backend/auth.rs", "auth-login"),
         ("frontend/components/UserCard.tsx", "component-user-card"),
-        ("backend/iot/blink_gpio.rs", "iot-blink-gpio"),
-        ("backend/iot/blink_handler.rs", "iot-blink-http"),
     ];
     for (file, hole) in expected {
         let content = read(&out.path().join(file));
@@ -259,14 +249,11 @@ fn ai_fill_markers_are_canonical_and_inside_holes() {
     for path in all_files(out.path()) {
         holes += check(&rel(out.path(), &path), &read(&path));
     }
-    assert!(holes >= 9, "only {holes} holes in the output");
+    assert!(holes >= 7, "only {holes} holes in the output");
 
     let templates = templates_path();
     for path in all_files(&templates) {
         let name = rel(&templates, &path);
-        if name.starts_with("semantic_gui/") {
-            continue;
-        }
         if let Ok(content) = fs::read_to_string(&path) {
             check(&name, &content);
         }

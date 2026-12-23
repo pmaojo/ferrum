@@ -71,19 +71,6 @@ pub fn add_plugin(plugin: String) -> Result<()> {
                 .status()?;
             if status.success() {
                 println!("✅ Plugin compiled");
-                // Show SHA256 of compiled library if plugin.toml defines it
-                let meta = Path::new(&entry).join("plugin.toml");
-                if let Ok(meta) = ferrum_engine::plugins::PluginMetadata::from_file(&meta) {
-                    let lib_path = Path::new(&entry).join(&meta.library);
-                    if lib_path.exists() {
-                        if let Ok(bytes) = std::fs::read(&lib_path) {
-                            use sha2::{Digest, Sha256};
-                            let hash = Sha256::digest(&bytes);
-                            let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
-                            println!("🔑 SHA256: {hex}");
-                        }
-                    }
-                }
             } else {
                 println!("⚠️ Failed to compile plugin");
             }

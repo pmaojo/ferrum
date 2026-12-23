@@ -1,0 +1,11 @@
+[package]
+name = "ferrum-ui"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free declarative UI core: layout, layout lint, hit testing and SVG"
+
+[lib]
+name = "ferrum_ui"
+path = "src/lib.rs"
+
+[dependencies]

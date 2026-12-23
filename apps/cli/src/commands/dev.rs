@@ -1,7 +1,7 @@
 use anyhow::Result;
 use super::compile;
 
-pub fn dev(docker: bool, with_graph: bool, with_ai: bool) -> Result<()> {
+pub fn dev(docker: bool, with_ai: bool) -> Result<()> {
     use std::path::Path;
     use std::process::{Command, Stdio};
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -68,11 +68,6 @@ pub fn dev(docker: bool, with_graph: bool, with_ai: bool) -> Result<()> {
     let mut services = vec!["backend", "db"];
     if frontend_exists {
         services.insert(1, "frontend");
-    }
-
-    if with_graph {
-        services.push("graphdb");
-        println!("🔍 Including graph database (Neo4j)");
     }
 
     if with_ai {

@@ -21,8 +21,6 @@ pub enum DeployProvider {
 pub enum Frontend {
     React,
     Egui,
-    LeptosCsr,
-    LeptosSsr,
 }
 
 #[derive(ValueEnum, Clone)]
@@ -56,39 +54,6 @@ pub enum Commands {
         graph: bool,
     },
 
-    /// Generate a grafo.yaml file from a prompt
-    Prompt {
-        /// Prompt text
-        #[arg(value_name = "TEXT")]
-        text: String,
-
-        /// Output file for the generated grafo.yaml
-        #[arg(short, long, value_name = "FILE")]
-        output: Option<PathBuf>,
-    },
-
-    /// Generate a shared component from a prompt
-    Component {
-        /// Prompt text
-        #[arg(value_name = "TEXT")]
-        text: String,
-
-        /// Output file for the generated component YAML
-        #[arg(short, long, value_name = "FILE")]
-        output: Option<PathBuf>,
-    },
-
-    /// Generate a usecase YAML from a prompt
-    Usecase {
-        /// Prompt text
-        #[arg(value_name = "TEXT")]
-        text: String,
-
-        /// Output file for the generated YAML
-        #[arg(short, long, value_name = "FILE")]
-        output: Option<PathBuf>,
-    },
-
     /// Generate a skeleton usecase YAML
     GenerateUsecase {
         /// Name of the usecase in PascalCase
@@ -115,15 +80,26 @@ pub enum Commands {
         bottleneck: usize,
     },
 
+    /// Audit Rust sources: unsafe, async, panics, effects and dependencies
+    Audit {
+        /// File, crate or workspace to audit
+        #[arg(value_name = "PATH", default_value = ".")]
+        path: PathBuf,
+
+        /// Output machine readable JSON
+        #[arg(long)]
+        json: bool,
+
+        /// Exit with an error on warnings too
+        #[arg(long)]
+        deny_warnings: bool,
+    },
+
     /// Start development environment
     Dev {
         /// Run using docker-compose instead of local processes
         #[arg(long)]
         docker: bool,
-
-        /// Include graph database (Neo4j)
-        #[arg(long)]
-        with_graph: bool,
 
         /// Include AI/LLM service (Ollama)
         #[arg(long)]
@@ -135,10 +111,6 @@ pub enum Commands {
         /// Project name
         #[arg(value_name = "NAME")]
         name: String,
-
-        /// Include graph database support
-        #[arg(long)]
-        with_graph: bool,
 
         /// Include AI/LLM integration
         #[arg(long)]
@@ -192,25 +164,6 @@ pub enum Commands {
         output: PathBuf,
     },
 
-    /// Sync a grafo.yaml file to Neo4j
-    Sync {
-        /// Path to the grafo.yaml file
-        #[arg(value_name = "FILE")]
-        file: PathBuf,
-
-        /// Neo4j connection URI
-        #[arg(long, default_value = "bolt://localhost:7687")]
-        uri: String,
-
-        /// Neo4j username
-        #[arg(long, default_value = "neo4j")]
-        user: String,
-
-        /// Neo4j password
-        #[arg(long, default_value = "test")]
-        password: String,
-    },
-
     /// Run Diesel database migrations
     Migrate {},
     /// Validate configuration and environment
@@ -250,25 +203,15 @@ pub enum Commands {
         output: PathBuf,
     },
 
-    /// Fill AI markers in generated code using GraphRAG
-    FillTodos {
-        /// Directory to process
-        #[arg(value_name = "DIR", default_value = "gen")]
+    /// List the hand-written holes in generated code and whether they are filled
+    Holes {
+        /// Directory to scan
+        #[arg(value_name = "DIR", default_value = ".")]
         dir: PathBuf,
-    },
 
-    /// Chat with the AI coordinator team
-    AiTeam {
-        /// Prompt text
-        #[arg(value_name = "TEXT")]
-        text: String,
-    },
-
-    /// Generate an execution flow report for a DSL file
-    Flow {
-        /// Path to the grafo.yaml file
-        #[arg(value_name = "FILE")]
-        file: PathBuf,
+        /// Output machine readable JSON
+        #[arg(long)]
+        json: bool,
     },
 
     /// Build the backend for a specific target
@@ -360,13 +303,9 @@ pub enum Commands {
 }
 
 mod compile;
-mod prompt;
-mod component_prompt;
-mod usecase_prompt;
 mod generate_usecase;
 mod dev;
 mod init;
-mod sync_cmd;
 mod migrate;
 mod doctor;
 mod plugins;
@@ -375,32 +314,26 @@ mod plugin_docs;
 mod extract_i18n;
 mod generate_graph;
 mod analyze;
-mod fill_todos;
-mod ai_team;
-mod flow_report;
+mod audit;
+mod holes;
 mod build;
 mod deploy;
 mod make;
 
 pub use analyze::analyze;
-pub use ai_team::ai_team;
+pub use audit::audit;
 pub use build::build;
-pub use component_prompt::component_prompt;
 pub use deploy::deploy;
 pub use dev::dev;
 pub use doctor::doctor;
 pub use explain::explain;
 pub use extract_i18n::extract_i18n;
-pub use fill_todos::{fill_todos, fill_todos_with_pattern};
-pub use flow_report::flow_report;
+pub use holes::holes;
 pub use generate_graph::generate_graph;
 pub use generate_usecase::generate_usecase;
 pub use init::init;
 pub use migrate::migrate;
 pub use plugin_docs::plugin_docs;
-pub use prompt::prompt;
-pub use sync_cmd::sync;
-pub use usecase_prompt::usecase_prompt;
 pub use compile::{compile, compile_with_formatters};
 pub use plugins::{add_plugin, list_plugins, remove_plugin};
 pub use make::{make_entity, make_job, make_policy, make_resource, make_scaffold};

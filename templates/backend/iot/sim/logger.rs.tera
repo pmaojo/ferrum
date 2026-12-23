@@ -1,6 +1,0 @@
-pub fn simulated_action() {
-    println!("[SIM] Performing simulated action");
-    // vord:hole iot-simulated
-    // ⛳ AI_FILL[iot_simulated] --context=iot:simulated
-    // vord:end-hole
-}

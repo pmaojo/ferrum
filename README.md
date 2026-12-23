@@ -1,9 +1,60 @@
-# 📐 Ferrum — AI-first Scaffolding System
+# Ferrum
 
-**Ferrum** is an AI-first scaffolding framework that generates full-stack code (Rust + React + TypeScript) based on a declarative `grafo.yaml` file.
-It follows **Hexagonal Architecture** and **SOLID principles** to produce clean, modular, and scalable codebases.
+Tools for writing and auditing Rust, made to be driven by AI agents as well as
+people. No service to run: everything is one local binary.
 
----
+| Command | What it does |
+| --- | --- |
+| `ferrum audit [PATH] --json` | Audits any Rust file, crate or workspace |
+| `ferrum holes [DIR] --json` | Lists the parts of generated code left to write |
+| `ferrum compile FILE` | Generates a Rust + React app from a YAML graph |
+
+`apps/ui` holds `ferrum-ui`, a UI core with no dependencies.
+
+## Auditing Rust
+
+The audit covers problems that `rustc` accepts and that need a decision from the
+author. It complements Clippy, so run both. It reads syntax, not types: a rule
+can miss a case or need an exception.
+
+| Rule | Severity | Reports |
+| --- | --- | --- |
+| `unsafe-without-safety` | error | `unsafe` with no `// SAFETY:` comment or `# Safety` docs |
+| `guard-across-await` | error | a synchronous lock guard held across `.await` |
+| `blocking-in-async` | error | `std::fs`, `thread::sleep` and similar inside async code |
+| `undeclared-effect` | error | an effect missing from `ferrum:needs` |
+| `invalid-directive`, `unparsable` | error | a malformed directive or source file |
+| `panicking-call` | warning | `unwrap`/`expect` outside tests |
+| `unfinished` | warning | `todo!`/`unimplemented!` |
+| `swappable-ids` | warning | two id parameters sharing one primitive type |
+| `bool-params` | warning | more than two `bool` parameters |
+| `unused-dependency` | warning | a dependency no source file names |
+
+It exits with an error when there are errors; add `--deny-warnings` for warnings.
+
+Allow one finding on its line or the line above. The reason is mandatory:
+
+```rust
+// ferrum:allow(panicking-call): the regex is a constant
+```
+
+Declare what a crate may touch at the top of `lib.rs` or `main.rs`. Anything else
+it uses is then an error. The effects are `Env`, `Ffi`, `Fs`, `Net`, `Process`,
+`Stdio`, `Thread` and `Time`:
+
+```rust
+//! ferrum:needs Fs, Env
+```
+
+Only direct uses of `std`, `tokio` and a few HTTP crates are recognised. This is
+a review aid, not a sandbox.
+
+## UI core
+
+`ferrum-ui` turns state into a tree of keyed elements, lays it out, and lets you
+lint, click and export the result to SVG without a window. Its themes and controls
+are ported from [Sinter Kit](https://github.com/pmaojo/sinter-kit-blood). It has no
+window or web backend yet, so generated apps still use React or egui.
 
 ## 🚀 Getting Started
 
@@ -13,7 +64,7 @@ Ferrum builds with the stable Rust toolchain. Install it with:
 
 ```bash
 rustup toolchain install stable
-cargo install --path .
+cargo install --path apps/cli
 cargo install typeshare-cli
 ```
 
@@ -25,9 +76,6 @@ cargo install typeshare-cli
 # Create a basic project
 ferrum init my-project
 
-# With graph database support
-ferrum init my-project --with-graph
-
 # With PostgreSQL setup
 ferrum init my-project --with-db
 
@@ -38,8 +86,6 @@ ferrum init my-project --with-ai
 ferrum init my-project --api-only
 
 # Choose the frontend: react (default) or egui (native desktop).
-# NOTE: leptos-csr / leptos-ssr are accepted by the flag but not implemented —
-# no templates ship for them, so they currently produce an empty frontend.
 ferrum init my-project --frontend egui
 
 # Skip starter templates
@@ -56,9 +102,6 @@ into the new directory and start the dev environment immediately. Use
 # Start basic services (backend, frontend, database)
 ferrum dev
 
-# With graph database
-ferrum dev --with-graph
-
 # With AI/LLM service
 ferrum dev --with-ai
 ```
@@ -74,86 +117,7 @@ shared Rust models into TypeScript types.
 It will also format the generated Rust and TypeScript code using
 `cargo fmt` and `prettier` when those tools are available.
 
-#### 4. Generate architecture from a natural prompt
-
-```bash
-ferrum prompt "CRUD for user"
-```
-
-The prompt command relies on a running AI service. You can start the
-service manually with:
-
-```bash
-make ai-dev
-```
-
-By default it uses OpenAI, but you can select another backend (e.g.
-`local` or `anthropic`) by hitting the `/generate-yaml` endpoint of the
-service. The **desktop studio** starts the Python backend automatically,
-so no extra environment variables are needed. A dropdown allows choosing
-the AI provider at runtime.
-
-> **Note**
-> The Python dependencies for this service are pinned in
-> `ai/requirements.txt`. Keep that file and the Dockerfile in sync when
-> upgrading packages to avoid version mismatches.
-
-### 🖥 Desktop Studio
-
-There is no Bevy desktop application any more — the `studio-desktop` crate has
-been removed and the web studio below is the only graphical front end.
-
-### 🌐 Web Studio (Semantic Code Graph)
-
-The visual editor lives in `packages/semantic_gui`: a React + Vite app that
-renders your architecture as an editable graph and talks to the same
-`/graph-rag` and `/ai-team` endpoints, sharing the typed models defined under
-`ferrum-shared-models`.
-
-Run it from the repository root:
-
-```bash
-make studio-install          # npm install --legacy-peer-deps
-cp packages/semantic_gui/.env.example packages/semantic_gui/.env
-# edit DATABASE_URL, then push the schema and seed:
-cd packages/semantic_gui && npx drizzle-kit push --force && npm run db:seed
-cd ../.. && make studio      # http://127.0.0.1:3000
-```
-
-The server validates `GROQ_API_KEY`, `SESSION_SECRET` and `DATABASE_URL` at
-boot and refuses to start without them. `make studio-db` brings up the bundled
-Postgres, which publishes host port 5432 — change the mapping if that port is
-already taken.
-
-Or run the containerized stack instead of local processes:
-
-```bash
-docker compose -f packages/semantic_gui/docker-compose.yml up
-```
-
-The Studio serves the graph editor at `/`, a dashboard at `/dashboard`, the
-template marketplace at `/templates`, PermaGraph at `/permagraph` and agent
-management at `/agents`. API routes are mounted under `/api/v1` and are
-JWT-gated (roles `owner` / `reader`).
-
-Alternatively, run the native setup script on Ubuntu:
-
-```bash
-scripts/setup_native.sh
-```
-
-This installs dependencies, runs migrations and starts all services without Docker.
-
-#### 5. Design a shared component from a prompt
-
-```bash
-ferrum component "Card with image, title and footer slot"
-```
-
-This command generates a YAML snippet under `gen/component.yaml` describing the
-component props and slots. You can include it in your main `grafo.yaml`.
-
-#### 6. Generate a usecase skeleton
+#### 4. Generate a usecase skeleton
 
 ```bash
 ferrum generate-usecase CreatePost
@@ -162,27 +126,11 @@ ferrum generate-usecase CreatePost
 This outputs a minimal YAML file like `gen/createpost_usecase.yaml` which you
 can include in your architecture and then compile.
 
-#### 7. Generate a usecase from a natural language description
+#### 5. Find what is left to write
 
 ```bash
-ferrum usecase "crear post con título y cuerpo"
+ferrum holes . --json
 ```
-
-This produces a structured `usecase` YAML file ready to be compiled.
-
-#### 8. Fill TODO markers with GraphRAG
-
-```bash
-ferrum fill-todos gen
-```
-
-Generated files mark every place that needs hand-written logic with a
-`// ⛳ AI_FILL[task] --context=kind:NODE_ID` line inside a named hole (see
-"Generated code and holes" below). Run the command above to let Ferrum ask the
-AI service for code based on your graph context; the answer replaces the
-marker inside the hole, so it survives later recompiles. If the answer is empty you'll be prompted for a short description of
-`NODE_ID`. The information is sent back to the AI service and stored in Neo4j
-for next time. See [docs/graph-rag.md](docs/graph-rag.md) for more details.
 
 #### Generated code and holes
 
@@ -203,14 +151,14 @@ pub async fn create_user(/* ... */) -> Json<User> {
 ```
 
 Holes are named `<kind>-<node id in kebab-case>` (`query-list-users`,
-`usecase-get-user`, `iot-blink-gpio`, ...). Everything outside a hole, the
+`usecase-get-user`, ...). Everything outside a hole, the
 marker lines included, is regenerated. When `ferrum compile` rewrites a file
 it carries the body of each hole over by name, so hand-written logic is kept.
 Files ferrum creates once and hands over (placeholder pages, `App.tsx`,
 `validations/custom.rs`, `db/mod.rs` and the whole `ferrum init` scaffold) have
 no header and are yours to edit.
 
-#### 9. Cross-compile the backend
+#### 6. Cross-compile the backend
 
 ```bash
 # WebAssembly
@@ -227,33 +175,7 @@ Use the `--target` flag to pass any supported Rust target triple. Ferrum
 automatically installs the required target with `rustup` when using the
 `rpi` or `thumbv7em` aliases.
 
-#### 10. Collaborate with the AI team
-
-```bash
-ferrum ai-team "How should I structure the payment module?"
-```
-
-This command sends your question to a coordinator agent that consults
-backend, frontend and UX experts and prints their combined advice.
-
-#### 11. Query the graph with GraphRAG
-
-```bash
-ferrum ai-team "What affects the node `saveOrder`?"
-```
-
-The experts now call `graph_rag` automatically and include a small YAML subgraph
-with the dependencies related to your question. When your question is vague,
-Ferrum uses Qdrant vector search to locate the most relevant node before
-fetching its dependency context. See [docs/graph-rag.md](docs/graph-rag.md) for more details.
-
-#### 12. Run the desktop studio
-
-```bash
-cargo run -p studio-desktop
-```
-
-#### 13. Deploy to production
+#### 7. Deploy to production
 
 ```bash
 # Fly.io
@@ -270,34 +192,6 @@ This command builds the backend and pushes the container image or code
 to the selected provider. Make sure the corresponding CLI tool is
 installed and you are authenticated.
 
-### LLM configuration
-
-Ferrum reads an optional `llm-config.yaml` file to decide which model to
-use when running `ferrum prompt` or the AI service. Example:
-
-```yaml
-model: openai
-openai:
-  api_key: "your-openai-key"
-ollama:
-  endpoint: "http://localhost:1234/v1/chat/completions"
-```
-
-You can still override the model with the `MODEL` environment variable.
-
-#### Environment variables
-
-The AI service expects an `OPENAI_API_KEY` when using the OpenAI backend.
-Create a `.env` file (see `.env.example`) and set your key:
-
-```bash
-OPENAI_API_KEY=sk-...
-```
-
-`docker-compose` automatically loads this variable so the AI service can
-authenticate with OpenAI.
-
-
 ---
 
 ## 🐳 Docker Environment
@@ -308,7 +202,6 @@ Ferrum comes with a pre-configured Docker environment that includes:
 |---------|----------|
 | **backend** | Rust (Axum) server with hot reload |
 | **db** | PostgreSQL database |
-| **graphdb** (optional) | Neo4j for graph modeling |
 | **llm** (optional) | Ollama for local AI inference |
 
 The Docker environment is automatically set up when you initialize a new project and can be started with the `ferrum dev` command.
@@ -357,15 +250,6 @@ resources:
 policies:
   - name: isAdmin
     guard: check_admin
-
-iot:
-  - name: blinkLed
-    code: |
-      use rppal::gpio::Gpio;
-      pub fn blink_led() {
-          let pin = Gpio::new().unwrap().get(17).unwrap().into_output();
-          pin.set_high();
-      }
 ```
 
 ### 🧠 Node Field Reference
@@ -394,12 +278,6 @@ Ferrum's DSL supports high level declarations beyond modules. You can define:
 - `jobs` → creates scheduled tasks in `backend/jobs/`
 - `uploads` → file upload endpoint and React hook
 - `resources` → integrate external services like APIs or queues
-- `iot` → backend drivers and React hooks via `expose` ([spec](docs/iot-frontend.md#protocol-driver-and-simulate)).
-Sample modules under `templates/backend/iot` show how to use `embedded-hal`, `rppal`, `rumqttc` and `ethercat-rs`. Enable them with:
-
-```bash
-cargo build -p backend --features hal,rppal,mqtt,ethercat
-```
 - `policies` → authorization guards reusable across routes
 - standalone `entities`
 - `forms` → declarative form specification
@@ -419,16 +297,15 @@ typed Rust struct and the corresponding `diesel::table!` in `schema.rs`.
 ```bash
 ferrum/
 ├── apps/
+│   ├── audit/           # `ferrum audit`
 │   ├── cli/             # the `ferrum` binary — every subcommand
 │   ├── compiler/        # parser, AST, validators, code generation
 │   ├── engine/          # plugin manager
 │   ├── ferrum-service/  # runtime helpers (auth, logging, SSE)
-│   └── shared-models/   # DSL types, exported to TS via typeshare
+│   ├── shared-models/   # DSL types, exported to TS via typeshare
+│   └── ui/              # dependency-free UI core
 ├── packages/
-│   ├── ai/              # FastAPI agent team + GraphRAG
-│   ├── graph/           # PermaGraph knowledge-graph framework
-│   ├── mcp-server/      # MCP bridge
-│   └── semantic_gui/    # Semantic Code Graph web studio
+│   └── mcp-server/      # MCP bridge (still tied to the removed web studio)
 ├── templates/           # Tera codegen templates + React starter files
 ├── gen/                 # example grafo.yaml
 ├── Makefile
@@ -474,9 +351,6 @@ Ferrum includes a lightweight plugin manager. Plugins can hook into
 See [docs/plugins/README.md](docs/plugins/README.md) for
 instructions on writing your own plugins.
 
-Additional runtime utilities are provided under `ferrum-engine::services`,
-including a basic GraphQL schema and a helper for sending SMTP emails.
-
 Built-in plugins:
 
 - `graphql` – adds a default GraphQL schema file.
@@ -486,8 +360,6 @@ Built-in plugins:
 - `auth` – injects authentication nodes into the DSL and scaffolds login resources.
 
 - [cron](docs/plugins/cron.md) – adds an example scheduled job and cron support.
-
-- [iot-basic](docs/plugins/iot-basic.md) – scaffolds temperature/humidity drivers and a telemetry resource.
 
 Plugins can also mutate the parsed DSL before code generation. Each plugin may
 implement:
@@ -503,14 +375,6 @@ resources or policies. For example enabling the cron plugin:
 app:
   name: demo
 features: [cron]
-```
-
-To enable the built-in MQTT helpers, declare:
-
-```yaml
-app:
-  name: demo
-  features: [mqtt]
 ```
 
 results in the DSL containing:
@@ -545,19 +409,6 @@ my-crm-app/backend/ports.rs                         # Port traits
 ```
 
 ---
-
-## 🧠 Upcoming Features
-
-* 🤖 Prompt-to-graph via RAG + OWL reasoning
-* 📦 Pluggable template marketplace
-* ⚙️ Additional framework targets (e.g. Tauri, Bun, etc.)
-* 🧩 Visual graph-based editor — shipped in `packages/semantic_gui` (see [Web Studio](#-web-studio-semantic-code-graph))
-* 🛠 Modular plugin system (`ferrum add auth`, `ferrum add graphql`, ...)
-* ⚙️ Implement the `leptos-csr` / `leptos-ssr` frontend targets (flag exists, templates do not)
-
----
-
-> Ferrum is not just a scaffolder — it's an architectural compiler for modern full-stack systems, designed to evolve with AI-first engineering practices.
 
 ## License
 

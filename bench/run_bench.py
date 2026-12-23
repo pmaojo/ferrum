@@ -228,10 +228,8 @@ def bench_aux(binary: str, atlas: str, legacy: str) -> List[Dict]:
         ("analyze-bottleneck", [binary, "analyze", atlas, "--bottleneck", "2", "--json"], "ok", ROOT),
         ("analyze-legacy", [binary, "analyze", legacy, "--json"], "ok", ROOT),
         ("explain", [binary, "explain", atlas], "ok", ROOT),
-        ("graph-new-dsl", [binary, "graph", atlas, "-o", out_dot], "unsupported-new-dsl", ROOT),
+        ("graph-new-dsl", [binary, "graph", atlas, "-o", out_dot], "ok", ROOT),
         ("graph-legacy-dsl", [binary, "graph", legacy, "-o", legacy_dot], "ok", ROOT),
-        ("flow", [binary, "flow", atlas], "needs-ai-service", ROOT),
-        ("sync", [binary, "sync", atlas], "legacy-only", ROOT),
         ("doctor", [binary, "doctor"], "environment", ROOT),
         ("i18n", [binary, "i18n", atlas], "writes-to-cwd", i18n_cwd),
     ]
@@ -308,7 +306,7 @@ def bench_plugins(binary: str, dsl: str, tier_modules: int) -> List[Dict]:
 def bench_init(binary: str) -> List[Dict]:
     cases = [
         ("init-plain", [], 0),
-        ("init-full", ["--with-db", "--with-auth", "--with-graph", "--with-jobs",
+        ("init-full", ["--with-db", "--with-auth", "--with-jobs",
                        "--with-ai"], 0),
         ("init-api-only", ["--api-only", "--with-db"], 0),
         ("init-uploads", ["--with-uploads"], None),

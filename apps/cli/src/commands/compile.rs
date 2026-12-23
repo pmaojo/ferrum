@@ -68,8 +68,8 @@ pub fn compile_with_formatters(
             continue;
         }
 
-        // Try new DSL format first, fall back to legacy format
-        if let Ok(mut project) = ferrum_compiler::parse_dsl_yaml(file) {
+        if ferrum_compiler::is_dsl_file(file)? {
+            let mut project = ferrum_compiler::parse_dsl_yaml(file)?;
             plugins.extend_dsl_all(&mut project)?;
             let modules = ferrum_compiler::project_to_modules(&mut project)?;
             ferrum_compiler::validate_modules(&modules)?;
@@ -120,11 +120,6 @@ pub fn compile_with_formatters(
     // Format Rust and TypeScript sources using the provided formatters
     format_rust(rust_fmt, &output_dir);
     format_frontend(frontend_fmt, &output_dir.join("frontend"));
-
-    let index = output_dir.join("frontend/index.html");
-    if index.exists() {
-        let _ = webbrowser::open(index.to_str().unwrap_or(""));
-    }
 
     Ok(())
 }

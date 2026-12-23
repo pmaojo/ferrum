@@ -31,7 +31,6 @@ serde = "1.0"
     init(
         project_name.to_string(),
         false,
-        false,
         true, // --with-db
         ferrum_cli::commands::DbType::Postgres,
         false,
@@ -68,7 +67,6 @@ fn init_scaffold_is_user_owned() {
     std::env::set_current_dir(tmp.path()).unwrap();
     init(
         "owned".to_string(),
-        true,
         true,
         true,
         ferrum_cli::commands::DbType::Postgres,

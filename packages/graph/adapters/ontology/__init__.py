@@ -1,1 +1,0 @@
-# Ontology adapters module

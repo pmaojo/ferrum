@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn hole_names_are_kebab_case() {
         assert_eq!(hole_name("mutation", "createUser"), "mutation-create-user");
-        assert_eq!(hole_name("iot", "Blink"), "iot-blink");
+        assert_eq!(hole_name("job", "Blink"), "job-blink");
         assert_eq!(hole_name("query", "get_posts"), "query-get-posts");
     }
 

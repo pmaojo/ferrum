@@ -1,8 +1,0 @@
-use ethercat_rs::Master;
-
-pub fn open_master() -> Master {
-    // vord:hole iot-ethercat-rs
-    // ⛳ AI_FILL[iot_ethercat_rs] --context=iot:ethercat
-    Master::default()
-    // vord:end-hole
-}

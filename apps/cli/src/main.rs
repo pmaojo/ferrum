@@ -1,11 +1,10 @@
 use anyhow::Result;
 use clap::Parser;
 use ferrum_cli::{
-    add_plugin, analyze, compile, component_prompt, dev, explain, fill_todos,
-    generate_graph, init, list_plugins, migrate, plugin_docs, prompt,
-    remove_plugin, sync, usecase_prompt, flow_report, generate_usecase,
-    doctor, extract_i18n, ai_team, build, deploy, make_entity, make_job,
-    make_policy, make_resource, make_scaffold, Cli, Commands,
+    add_plugin, analyze, audit, build, compile, deploy, dev, doctor, explain,
+    extract_i18n, generate_graph, generate_usecase, holes, init, list_plugins,
+    make_entity, make_job, make_policy, make_resource, make_scaffold, migrate,
+    plugin_docs, remove_plugin, Cli, Commands,
 };
 
 fn main() -> Result<()> {
@@ -19,20 +18,15 @@ fn main() -> Result<()> {
             module,
             graph,
         } => compile(files, output, templates, module, graph),
-        Commands::Prompt { text, output } => prompt(text, output),
-        Commands::Component { text, output } => component_prompt(text, output),
-        Commands::Usecase { text, output } => usecase_prompt(text, output),
         Commands::GenerateUsecase { name, output } => {
             generate_usecase(name, output)
         }
         Commands::Dev {
             docker,
-            with_graph,
             with_ai,
-        } => dev(docker, with_graph, with_ai),
+        } => dev(docker, with_ai),
         Commands::Init {
             name,
-            with_graph,
             with_ai,
             with_db,
             db_type,
@@ -45,7 +39,6 @@ fn main() -> Result<()> {
             interactive,
         } => init(
             name,
-            with_graph,
             with_ai,
             with_db,
             db_type,
@@ -57,12 +50,6 @@ fn main() -> Result<()> {
             api_only,
             interactive,
         ),
-        Commands::Sync {
-            file,
-            uri,
-            user,
-            password,
-        } => sync(file, uri, user, password),
         Commands::Migrate {} => migrate(),
         Commands::Doctor {} => doctor(),
         Commands::Add { plugin } => add_plugin(plugin),
@@ -72,12 +59,15 @@ fn main() -> Result<()> {
         Commands::Docs { plugin } => plugin_docs(plugin),
         Commands::I18n { dir, output } => extract_i18n(dir, output),
         Commands::Graph { file, output } => generate_graph(file, output),
-        Commands::FillTodos { dir } => fill_todos(dir),
-        Commands::Flow { file } => flow_report(file),
+        Commands::Holes { dir, json } => holes(dir, json),
         Commands::Analyze { file, json, bottleneck } => {
             analyze(file, json, bottleneck)
         }
-        Commands::AiTeam { text } => ai_team(text),
+        Commands::Audit {
+            path,
+            json,
+            deny_warnings,
+        } => audit(path, json, deny_warnings),
         Commands::Build { target } => build(target),
         Commands::Deploy { provider } => deploy(provider),
         Commands::MakeResource {

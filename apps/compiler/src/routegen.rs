@@ -173,7 +173,6 @@ mod tests {
             uploads: vec![],
             policies: vec![],
             resources: vec![],
-            iot: vec![],
             vector_stores: vec![],
             ai_models: vec![],
         }

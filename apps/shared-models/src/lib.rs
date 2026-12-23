@@ -36,7 +36,6 @@ pub enum NodeType {
     Form,
     Validation,
     Upload,
-    Iot,
     Policy,
     Resource,
     VectorStore,
@@ -232,36 +231,6 @@ pub struct DslResource {
 
 #[typeshare]
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DslIotExpose {
-    #[serde(default)]
-    pub method: Option<String>,
-    #[serde(default)]
-    pub path: Option<String>,
-    #[serde(default)]
-    pub protocol: Option<String>,
-    #[serde(default, rename = "generateHook")]
-    pub generate_hook: bool,
-    #[serde(default, rename = "generateComponent")]
-    pub generate_component: bool,
-}
-
-#[typeshare]
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct DslIot {
-    pub name: String,
-    pub code: String,
-    #[serde(default)]
-    pub protocol: Option<String>,
-    #[serde(default)]
-    pub driver: Option<String>,
-    #[serde(default)]
-    pub simulate: bool,
-    #[serde(default)]
-    pub expose: Option<DslIotExpose>,
-}
-
-#[typeshare]
-#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DslVectorStore {
     pub name: String,
     #[serde(rename = "embeddingModel")]
@@ -399,8 +368,6 @@ pub struct FerrumDsl {
     pub policies: Vec<DslPolicy>,
     #[serde(default)]
     pub resources: Vec<DslResource>,
-    #[serde(default)]
-    pub iot: Vec<DslIot>,
     #[serde(default, rename = "vectorStores")]
     pub vector_stores: Vec<DslVectorStore>,
     #[serde(default, rename = "aiModels")]

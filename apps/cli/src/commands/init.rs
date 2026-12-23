@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 pub fn init(
     name: String,
-    mut with_graph: bool,
     mut with_ai: bool,
     mut with_db: bool,
     mut db_type: super::DbType,
@@ -26,10 +25,6 @@ pub fn init(
 
     if interactive {
         use dialoguer::{Confirm, Select};
-        with_graph = Confirm::new()
-            .with_prompt("Include graph database support?")
-            .default(with_graph)
-            .interact()?;
         with_ai = Confirm::new()
             .with_prompt("Include AI/LLM integration?")
             .default(with_ai)
@@ -73,15 +68,11 @@ pub fn init(
             .default(match frontend {
                 super::Frontend::React => 0,
                 super::Frontend::Egui => 1,
-                super::Frontend::LeptosCsr => 2,
-                super::Frontend::LeptosSsr => 3,
             })
-            .items(&["React (web)", "EGUI (native desktop)", "Leptos CSR", "Leptos SSR"])
+            .items(&["React (web)", "EGUI (native desktop)"])
             .interact()?
         {
             1 => super::Frontend::Egui,
-            2 => super::Frontend::LeptosCsr,
-            3 => super::Frontend::LeptosSsr,
             _ => super::Frontend::React,
         };
         nostarter = Confirm::new()
@@ -140,8 +131,6 @@ edition = "2021"
                 dirs.push("frontend_egui/src/forms");
                 dirs.push("frontend_egui/src/api");
                 dirs.push("templates/frontend_egui");
-            }
-            super::Frontend::LeptosCsr | super::Frontend::LeptosSsr => {
             }
         }
     }
@@ -306,9 +295,6 @@ keywords = ["ferrum", "axum", "rust"]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
-embedded-hal = { version = "1", optional = true }
-rppal = { version = "0.18", optional = true }
-rumqttc = { version = "0.22", optional = true }
 axum-server = { version = "0.8", features = ["tls-rustls"] }
 axum-extra = { version = "0.12", features = ["typed-header"] }
 rustls-acme = { version = "0.15", features = ["axum"] }
@@ -321,10 +307,6 @@ diesel = { version = "2", features = ["postgres", "r2d2", "uuid", "chrono"] }
 
 [features]
 default = []
-hal = ["dep:embedded-hal"]
-rppal = ["dep:rppal"]
-mqtt = ["dep:rumqttc"]
-ethercat = []
 "#,
     )?;
 
@@ -351,28 +333,14 @@ chrono = { version = "0.4", features = ["serde"] }
         println!("📄 Created shared-models crate");
     }
 
-    if matches!(frontend, super::Frontend::LeptosCsr | super::Frontend::LeptosSsr) {
-        fs::write(
-            project_dir.join("Cargo.toml"),
-            ""
-        )?;
-    }
-
     if !api_only && !nostarter {
         match frontend {
             super::Frontend::React => write_react_starter(&project_dir)?,
             super::Frontend::Egui => write_egui_starter(&project_dir)?,
-            super::Frontend::LeptosCsr | super::Frontend::LeptosSsr => {
-            }
         }
     }
 
     // Create additional directories based on flags
-    if with_graph {
-        fs::create_dir_all(project_dir.join("data/neo4j"))?;
-        println!("📁 Created directory: {}/data/neo4j", name);
-    }
-
     if with_ai {
         fs::create_dir_all(project_dir.join("data/ollama"))?;
         println!("📁 Created directory: {}/data/ollama", name);
@@ -642,7 +610,6 @@ chrono = { version = "0.4", features = ["serde"] }
         match frontend {
             super::Frontend::React => "- `frontend/`: React frontend with TypeScript\n".to_string(),
             super::Frontend::Egui => "- `frontend_egui/`: EGUI native desktop frontend\n".to_string(),
-            _ => "- `frontend/`: Frontend application\n".to_string(),
         }
     };
     let readme_content = format!(
@@ -655,9 +622,6 @@ An AI-first full-stack application scaffolded with Ferrum.
 ```bash
 # Start the development environment
 ferrum dev
-
-# With graph database
-ferrum dev --with-graph
 
 # With AI/LLM service
 ferrum dev --with-ai

@@ -1,9 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "module": "esnext",
-    "types": ["node", "jest"],
-    "allowJs": true,
-    "jsx": "react-jsx"
-  }
-}

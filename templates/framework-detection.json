@@ -2,7 +2,7 @@
   "ferrum": {
     "filePatterns": ["Cargo.toml", "ferrum.yaml", "ferrum.config.json"],
     "lockfiles": ["Cargo.lock"],
-    "keywords": ["ferrum", "embedded", "iot", "sensor", "firmware", "rust"]
+    "keywords": ["ferrum", "rust"]
   },
   "kthulu": {
     "filePatterns": ["kthulu.config.json", "go.mod", "hexagonal.yaml", ".kthulu/plan.json"],

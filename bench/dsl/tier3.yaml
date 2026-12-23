@@ -1697,50 +1697,6 @@ resources:
     config:
       queue: "supplier-events"
 
-iot:
-  - name: readUserSensor
-    protocol: mqtt
-    driver: rumqttc
-    simulate: true
-    code: |
-      pub fn read_user_sensor() -> f32 {
-          21.5
-      }
-    expose:
-      method: GET
-      path: /iot/user/sensor
-      protocol: http
-      generateHook: true
-      generateComponent: true
-  - name: readInvoiceSensor
-    protocol: mqtt
-    driver: rumqttc
-    simulate: true
-    code: |
-      pub fn read_invoice_sensor() -> f32 {
-          21.5
-      }
-    expose:
-      method: GET
-      path: /iot/invoice/sensor
-      protocol: http
-      generateHook: true
-      generateComponent: true
-  - name: readSupplierSensor
-    protocol: mqtt
-    driver: rumqttc
-    simulate: true
-    code: |
-      pub fn read_supplier_sensor() -> f32 {
-          21.5
-      }
-    expose:
-      method: GET
-      path: /iot/supplier/sensor
-      protocol: http
-      generateHook: true
-      generateComponent: true
-
 vectorStores:
   - name: userEmbeddings
     embeddingModel: "text-embedding-3-small"

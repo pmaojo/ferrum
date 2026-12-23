@@ -16,18 +16,11 @@ members = [
     "apps/shared-models",
     "apps/engine",
     "apps/ferrum-service",
+    "apps/audit",
+    "apps/ui",
 ]
 
 [dependencies]
 ferrum-cli = { path = "./apps/cli" }
 ferrum-engine = { path = "./apps/engine" }
 ferrum-service = { path = "./apps/ferrum-service" }
-clap = { version = "4.4", features = ["derive"] }
-serde = { version = "1.0", features = ["derive"] }
-serde_yaml = "0.9"
-tera = "1.19"
-anyhow = "1.0"
-thiserror = "1.0"
-tracing = "0.1"
-tracing-subscriber = "0.3"
-typeshare = "1.0"

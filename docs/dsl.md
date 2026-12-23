@@ -38,7 +38,6 @@ Ferrum extends the DSL with several high level declarations. The [README](../REA
 - **auth** → authentication setup (`userEntity` and `methods`)
 - **forms** → declarative forms shared with the frontend
 - **validations** → shared validation rules
-- **iot** → drivers and React hooks via the `expose` mechanism
 
 These capabilities are summarised in `PLAN.md`:
 
@@ -74,15 +73,6 @@ resources:
 policies:
   - name: isAdmin
     guard: check_admin
-
-iot:
-  - name: blinkLed
-    code: |
-      use rppal::gpio::Gpio;
-      pub fn blink_led() {
-          let pin = Gpio::new().unwrap().get(17).unwrap().into_output();
-          pin.set_high();
-      }
 ```
 
 ### Jobs

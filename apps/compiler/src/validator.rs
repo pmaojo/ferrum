@@ -1,35 +1,44 @@
 use std::collections::HashSet;
-use thiserror::Error;
+use std::fmt;
 
 use crate::Module;
 
 /// Errors that can occur when validating a [`Module`].
-#[derive(Debug, Error)]
+#[derive(Debug)]
 pub enum ValidationError {
     /// Encountered two nodes with the same identifier.
-    #[error("duplicate node id: {id}")]
     DuplicateNodeId { id: String },
 
     /// A node declares a dependency on another node that does not exist.
-    #[error("node '{node}' depends on unknown node '{dep}'")]
     UnknownDependency { node: String, dep: String },
 
     /// A node implements a port that is not defined.
-    #[error("node '{node}' implements unknown port '{port}'")]
     UnknownPort { node: String, port: String },
 
     /// Missing required user entity when auth feature is enabled.
-    #[error("auth feature requires a 'user' entity to be defined")]
     MissingUserEntity,
 
     /// Validation references a field that does not exist
-    #[error("validation target not found: {path}")]
     UnknownValidationTarget { path: String },
 
     /// Entity derives from another entity that eventually references itself.
-    #[error("circular entity derive starting at: {entity}")]
     CircularEntityDerive { entity: String },
 }
+
+impl fmt::Display for ValidationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::DuplicateNodeId { id } => write!(f, "duplicate node id: {id}"),
+            Self::UnknownDependency { node, dep } => write!(f, "node '{node}' depends on unknown node '{dep}'"),
+            Self::UnknownPort { node, port } => write!(f, "node '{node}' implements unknown port '{port}'"),
+            Self::MissingUserEntity => write!(f, "auth feature requires a 'user' entity to be defined"),
+            Self::UnknownValidationTarget { path } => write!(f, "validation target not found: {path}"),
+            Self::CircularEntityDerive { entity } => write!(f, "circular entity derive starting at: {entity}"),
+        }
+    }
+}
+
+impl std::error::Error for ValidationError {}
 
 /// Validate a parsed [`Module`].
 ///

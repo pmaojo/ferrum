@@ -100,45 +100,23 @@ uploads:
         .any(|n| matches!(n.node_type, ferrum_compiler::NodeType::Upload)));
 }
 
+/// `iot:` was removed; it must be reported rather than silently ignored.
 #[test]
-fn iot_section_parsed() {
-    let yaml = r#"app:
-  name: demo
-iot:
-  - name: sensor
-    code: |
-      fn read() {}
-"#;
+fn removed_iot_section_is_rejected() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("dsl.yaml");
-    fs::write(&file, yaml).unwrap();
-    let project = parse_dsl_yaml(&file).unwrap();
-    assert_eq!(project.iot.len(), 1);
-    assert_eq!(project.iot[0].name, "sensor");
+    fs::write(&file, "app:\n  name: demo\niot:\n  - name: sensor\n").unwrap();
+    let err = parse_dsl_yaml(&file).unwrap_err();
+    assert!(err.to_string().contains("`iot`"), "{err}");
 }
 
+/// Both formats reach the same module list.
 #[test]
-fn iot_nodes_in_modules() {
-    let yaml = r#"app:
-  name: demo
-iot:
-  - name: sensor
-    code: |
-      fn read() {}
-"#;
+fn load_modules_reads_both_formats() {
     let dir = tempfile::tempdir().unwrap();
-    let file = dir.path().join("dsl.yaml");
-    fs::write(&file, yaml).unwrap();
-    let mut project = parse_dsl_yaml(&file).unwrap();
-    let modules = project_to_modules(&mut project).unwrap();
-    assert!(modules.iter().any(|m| m.name == "iot"));
-    let nodes: Vec<_> = modules
-        .iter()
-        .find(|m| m.name == "iot")
-        .unwrap()
-        .nodes
-        .clone();
-    assert!(nodes
-        .iter()
-        .any(|n| matches!(n.node_type, ferrum_compiler::NodeType::Iot)));
+    let file = dir.path().join("graph.yaml");
+    fs::write(&file, "module: users\nnodes:\n  - id: getUser\n    type: usecase\n").unwrap();
+    assert_eq!(ferrum_compiler::load_modules(&file).unwrap()[0].name, "users");
+    fs::write(&file, "app:\n  name: demo\nmodules:\n  posts:\n    usecases: {}\n").unwrap();
+    assert_eq!(ferrum_compiler::load_modules(&file).unwrap()[0].name, "posts");
 }
