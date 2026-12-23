@@ -22,6 +22,15 @@ pub struct CargoFmt;
 
 impl FormatStep for CargoFmt {
     fn run(&self, dir: &Path) -> Result<()> {
+        // Only egui projects have a workspace manifest at their root.
+        let dir = if dir.join("Cargo.toml").is_file() {
+            dir.to_path_buf()
+        } else {
+            dir.join("backend")
+        };
+        if !dir.join("Cargo.toml").is_file() {
+            return Err(anyhow!("no Cargo.toml in {}", dir.display()));
+        }
         let status = Command::new("cargo")
             .arg("fmt")
             .current_dir(dir)

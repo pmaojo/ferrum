@@ -1,10 +1,10 @@
 use anyhow::Result;
 use clap::Parser;
 use ferrum_cli::{
-    add_plugin, analyze, audit, build, compile, deploy, dev, doctor, explain,
+    add_plugin, agents, analyze, audit, build, compile, deploy, dev, doctor, explain,
     extract_i18n, generate_graph, generate_usecase, holes, init, list_plugins,
     make_entity, make_job, make_policy, make_resource, make_scaffold, migrate,
-    plugin_docs, remove_plugin, Cli, Commands,
+    plugin_docs, remove_plugin, routes, Cli, Commands,
 };
 
 fn main() -> Result<()> {
@@ -63,6 +63,8 @@ fn main() -> Result<()> {
         Commands::Analyze { file, json, bottleneck } => {
             analyze(file, json, bottleneck)
         }
+        Commands::Agents { dir, force } => agents(dir, force),
+        Commands::Routes { path, json } => routes(path, json),
         Commands::Audit {
             path,
             json,

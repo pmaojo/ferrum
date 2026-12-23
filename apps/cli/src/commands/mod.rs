@@ -80,6 +80,28 @@ pub enum Commands {
         bottleneck: usize,
     },
 
+    /// Write AGENTS.md and agent skills into a project
+    Agents {
+        /// Project directory
+        #[arg(value_name = "DIR", default_value = ".")]
+        dir: PathBuf,
+
+        /// Overwrite existing files
+        #[arg(long)]
+        force: bool,
+    },
+
+    /// List the HTTP routes declared in Rust sources
+    Routes {
+        /// File, crate or workspace to scan
+        #[arg(value_name = "PATH", default_value = ".")]
+        path: PathBuf,
+
+        /// Output machine readable JSON
+        #[arg(long)]
+        json: bool,
+    },
+
     /// Audit Rust sources: unsafe, async, panics, effects and dependencies
     Audit {
         /// File, crate or workspace to audit
@@ -313,13 +335,16 @@ mod explain;
 mod plugin_docs;
 mod extract_i18n;
 mod generate_graph;
+mod agents;
 mod analyze;
 mod audit;
 mod holes;
+mod routes;
 mod build;
 mod deploy;
 mod make;
 
+pub use agents::agents;
 pub use analyze::analyze;
 pub use audit::audit;
 pub use build::build;
@@ -329,6 +354,7 @@ pub use doctor::doctor;
 pub use explain::explain;
 pub use extract_i18n::extract_i18n;
 pub use holes::holes;
+pub use routes::routes;
 pub use generate_graph::generate_graph;
 pub use generate_usecase::generate_usecase;
 pub use init::init;

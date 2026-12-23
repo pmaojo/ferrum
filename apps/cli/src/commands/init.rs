@@ -602,6 +602,8 @@ chrono = { version = "0.4", features = ["serde"] }
         println!("📄 Updated backend/Cargo.toml with dependencies");
     }
 
+    super::agents(project_dir.clone(), false)?;
+
     // Create README.md
     let mut readme = fs::File::create(project_dir.join("README.md"))?;
     let frontend_section = if api_only {

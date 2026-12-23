@@ -34,3 +34,16 @@ fn audit_exit_status_follows_severity() {
     fs::write(&file, "fn f() { unsafe { g() } }").unwrap();
     assert!(!ferrum(&["audit", path]).0);
 }
+
+#[test]
+fn agents_keeps_existing_files_unless_forced() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().to_str().unwrap();
+    fs::write(dir.path().join("AGENTS.md"), "mine").unwrap();
+    let guide = || fs::read_to_string(dir.path().join("AGENTS.md")).unwrap();
+    assert!(ferrum(&["agents", path]).0);
+    assert_eq!(guide(), "mine");
+    assert!(dir.path().join(".agents/skills/change-the-graph/references/dsl.md").exists());
+    assert!(ferrum(&["agents", path, "--force"]).0);
+    assert!(guide().contains("ferrum audit"));
+}

@@ -27,7 +27,7 @@ nodes:
 
 ## Additional Sections
 
-Ferrum extends the DSL with several high level declarations. The [README](../README.md) shows them in context and the [development plan](../PLAN.md) lists when they were introduced. Supported sections include:
+Ferrum extends the DSL with several high level declarations. The [README](../README.md) shows them in context. Supported sections include:
 
 - **queries** → generates Rust handlers and React hooks
 - **mutations** → like queries but for changing state; can require auth
@@ -39,7 +39,7 @@ Ferrum extends the DSL with several high level declarations. The [README](../REA
 - **forms** → declarative forms shared with the frontend
 - **validations** → shared validation rules
 
-These capabilities are summarised in `PLAN.md`:
+In short:
 
 ```text
 - `auth` `{ userEntity, methods }`

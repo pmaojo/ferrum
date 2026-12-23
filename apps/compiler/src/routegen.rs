@@ -121,7 +121,7 @@ export default function {symbol}() {{
     for route in &dsl.routes {
         backend.push_str(&format!("    (\"{}\", \"{}\"),\n", route.name, route.path));
     }
-    backend.push_str("]\n");
+    backend.push_str("];\n");
     write_generated(paths.backend.join("src").join("routes.rs"), &backend)?;
 
     Ok(())

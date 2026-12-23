@@ -20,3 +20,4 @@ petgraph = "0.8"
 
 [dev-dependencies]
 tempfile = "3"
+ferrum-audit = { path = "../audit" }

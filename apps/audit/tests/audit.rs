@@ -178,3 +178,24 @@ fn unparsable_files_are_reported_and_do_not_stop_the_audit() {
     assert_eq!(found, [Rule::Unparsable, Rule::PanickingCall]);
     assert_eq!(report.errors(), 1);
 }
+
+#[test]
+fn routes_lists_each_method() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("r.rs");
+    let source = "fn r() {
+    Router::new()
+        .route(\"/posts\", get(posts::index).post(posts::store).layer(auth))
+        .route(\"/\", axum::routing::get(|| async { \"hi\" }))
+        .route(name, get(skipped))
+}
+";
+    fs::write(&file, source).unwrap();
+    let found: Vec<_> = ferrum_audit::routes(&file)
+        .unwrap()
+        .into_iter()
+        .map(|r| (r.method, r.path, r.handler, r.line))
+        .collect();
+    let expected = [("GET", "/", "<closure>", 4), ("GET", "/posts", "posts::index", 3), ("POST", "/posts", "posts::store", 3)];
+    assert_eq!(found, expected.map(|(m, p, h, l)| (m.to_owned(), p.to_owned(), h.to_owned(), l)));
+}

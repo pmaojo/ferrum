@@ -354,3 +354,18 @@ fn edited_hole_without_a_home_is_reported() {
     assert_eq!(lost, vec![(file.clone(), "old-name".to_string())]);
     assert!(read(&file).contains("// y"));
 }
+
+/// Generated Rust must parse and pass ferrum's own audit without errors.
+#[test]
+fn generated_rust_passes_the_audit() {
+    let out = tempfile::tempdir().unwrap();
+    compile(DSL, out.path());
+    let report = ferrum_audit::audit(out.path()).unwrap();
+    assert!(report.files > 10, "only {} files", report.files);
+    let errors: Vec<_> = report
+        .findings
+        .iter()
+        .filter(|f| f.rule.severity() == ferrum_audit::Severity::Error)
+        .collect();
+    assert!(errors.is_empty(), "{errors:#?}");
+}

@@ -12,10 +12,12 @@
 
 mod effects;
 mod manifest;
+mod routes;
 mod rules;
 mod source;
 
 pub use effects::Effect;
+pub use routes::{routes, Route};
 
 use std::collections::BTreeSet;
 use std::fmt;
