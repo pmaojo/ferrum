@@ -89,6 +89,22 @@ pub enum Commands {
         /// Overwrite existing files
         #[arg(long)]
         force: bool,
+
+        /// Also let vord judge agents' writes (`vord hook install`) and
+        /// register its MCP server
+        #[arg(long)]
+        guard: bool,
+    },
+
+    /// Audit with Ferrum and vord, in one report
+    Check {
+        /// File, crate or workspace to check
+        #[arg(value_name = "PATH", default_value = ".")]
+        path: PathBuf,
+
+        /// Output machine readable JSON
+        #[arg(long)]
+        json: bool,
     },
 
     /// List the HTTP routes declared in Rust sources
@@ -340,6 +356,7 @@ mod analyze;
 mod audit;
 mod holes;
 mod routes;
+mod vord;
 mod build;
 mod deploy;
 mod make;
@@ -355,6 +372,7 @@ pub use explain::explain;
 pub use extract_i18n::extract_i18n;
 pub use holes::holes;
 pub use routes::routes;
+pub use vord::check;
 pub use generate_graph::generate_graph;
 pub use generate_usecase::generate_usecase;
 pub use init::init;

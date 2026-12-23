@@ -6,6 +6,8 @@ people. No service to run: everything is one local binary.
 | Command | What it does |
 | --- | --- |
 | `ferrum audit [PATH] --json` | Audits any Rust file, crate or workspace |
+| `ferrum check [PATH] --json` | Audit plus [vord](https://github.com/pmaojo/vord), in one report without repeats |
+| `ferrum agents --guard` | Lets vord judge agents' writes before they land, and registers its MCP server |
 | `ferrum routes [PATH] --json` | Lists the Axum routes of any project |
 | `ferrum agents [DIR]` | Adds `AGENTS.md` and agent skills to a project (`ferrum init` does too) |
 | `ferrum holes [DIR] --json` | Lists the parts of generated code left to write |

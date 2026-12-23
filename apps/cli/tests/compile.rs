@@ -39,6 +39,9 @@ nodes:
     fs::write(&file, yaml).unwrap();
 
     let out = tempdir().unwrap();
+    // `cargo fmt` only runs where there is a manifest to format.
+    fs::create_dir(out.path().join("backend")).unwrap();
+    fs::write(out.path().join("backend/Cargo.toml"), "").unwrap();
 
     // Provide dummy executables to capture formatter invocations
     let bin = tempdir().unwrap();

@@ -25,8 +25,8 @@ const FILES: [(&str, &str); 6] = [
 ];
 
 /// Write the agent guidance into a project. Existing files are kept unless
-/// `force` is set.
-pub fn agents(dir: PathBuf, force: bool) -> Result<()> {
+/// `force` is set. `guard` also installs vord's write guard.
+pub fn agents(dir: PathBuf, force: bool, guard: bool) -> Result<()> {
     for (name, content) in FILES {
         let path = dir.join(name);
         if path.exists() && !force {
@@ -37,6 +37,9 @@ pub fn agents(dir: PathBuf, force: bool) -> Result<()> {
         std::fs::create_dir_all(parent).with_context(|| format!("cannot create {}", parent.display()))?;
         std::fs::write(&path, content).with_context(|| format!("cannot write {}", path.display()))?;
         println!("wrote {}", path.display());
+    }
+    if guard {
+        super::vord::install_guard(&dir)?;
     }
     Ok(())
 }

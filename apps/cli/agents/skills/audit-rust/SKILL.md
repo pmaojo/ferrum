@@ -6,6 +6,7 @@ description: Audit Rust code with ferrum and resolve the findings. Use after cha
 # Audit Rust code
 
 1. Run `ferrum audit <path> --json`. It accepts a file, a crate or a workspace, and exits with an error when there are errors.
+   `ferrum check <path> --json` adds the findings of vord, if it is installed: complexity, secrets, taint, architecture and other languages.
 2. Resolve errors first. Each finding has `file`, `line`, `rule`, `message` and `help`.
 3. Fix the cause. Only when the code is right as it stands, allow the finding on its line or the line above, with the real reason:
 

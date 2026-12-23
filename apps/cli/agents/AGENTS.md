@@ -6,6 +6,7 @@ This project uses Ferrum to audit Rust and to generate code from the YAML graphs
 
 1. `cargo fmt` and `cargo clippy --all-targets`
 2. `ferrum audit . --json`: fix every error. For a warning, fix it or allow it with a reason.
+   With vord installed, use `ferrum check . --json` instead: it adds vord's rules and quality gate.
 3. `cargo test`
 
 ## Finding your way
