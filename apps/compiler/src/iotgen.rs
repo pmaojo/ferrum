@@ -220,6 +220,8 @@ mod tests {
             .arg(&gen_file)
             .arg("--extern")
             .arg(format!("ethercat_rs={}", stub_rlib.display()))
+            .arg("--out-dir")
+            .arg(&stub_dir)
             .status()
             .unwrap();
         assert!(status.success());

@@ -1,5 +1,6 @@
 # Rust
-/target
+target/
+*.rlib
 **/*.rs.bk
 Cargo.lock
 
@@ -28,3 +29,10 @@ dist-ssr/
 
 # Benchmark scratch output (generated trees)
 /bench/out/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Tool debug logs
+firebase-debug.log
